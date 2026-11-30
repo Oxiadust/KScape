@@ -16,6 +16,9 @@
 			<animation effect="fade" start="100" end="0" time="150">Hidden</animation>
 		</control>
 		<control type="group">
+			<description>The three card columns, slid over the hidden part of the bar</description>
+			<include>KScapeBarShift</include>
+		<control type="group">
 			<description>Movies: view cards above the tab</description>
 			<visible>String.IsEqual(Container(9000).ListItem.Property(id),movies) + System.AddonIsEnabled(script.kscape.wall)</visible>
 			<animation effect="fade" start="0" end="100" time="220">Visible</animation>
@@ -8090,6 +8093,7 @@
 				</content>
 			</control>
 		</control>
+		</control>
 		<control type="button" id="9029">
 			<description>Edge target: never visible, so the card lists stop at their ends</description>
 			<left>-200</left>
@@ -8116,6 +8120,19 @@
 			<onfocus condition="String.IsEqual(Container(9000).ListItem.Property(id),tv) + System.AddonIsEnabled(script.kscape.wall)">SetFocus(9023,2,absolute)</onfocus>
 			<onfocus condition="!System.AddonIsEnabled(script.kscape.wall) + !String.IsEqual(Container(9000).ListItem.Property(hassub),true)">SetFocus(9000)</onfocus>
 		</control>
+		</definition>
+	</include>
+
+	<include name="KScapeBarShift">
+		<definition>
+		<animation effect="slide" start="0,0" end="-742,0" time="0" condition="Skin.HasSetting(HomeNoLogo) + !Skin.HasSetting(HomeShowClock) + [!Skin.HasSetting(HomeShowWeather) | String.IsEmpty(Window(Home).Property(kscape.weather))]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="-482,0" time="0" condition="!Skin.HasSetting(HomeNoLogo) + !Skin.HasSetting(HomeShowClock) + [!Skin.HasSetting(HomeShowWeather) | String.IsEmpty(Window(Home).Property(kscape.weather))]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="-482,0" time="0" condition="Skin.HasSetting(HomeNoLogo) + Skin.HasSetting(HomeShowClock) + [!Skin.HasSetting(HomeShowWeather) | String.IsEmpty(Window(Home).Property(kscape.weather))]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="-513,0" time="0" condition="Skin.HasSetting(HomeNoLogo) + !Skin.HasSetting(HomeShowClock) + Skin.HasSetting(HomeShowWeather) + !String.IsEmpty(Window(Home).Property(kscape.weather))">Conditional</animation>
+		<animation effect="slide" start="0,0" end="-238,0" time="0" condition="!Skin.HasSetting(HomeNoLogo) + Skin.HasSetting(HomeShowClock) + [!Skin.HasSetting(HomeShowWeather) | String.IsEmpty(Window(Home).Property(kscape.weather))]">Conditional</animation>
+		<animation effect="slide" start="0,0" end="-269,0" time="0" condition="!Skin.HasSetting(HomeNoLogo) + !Skin.HasSetting(HomeShowClock) + Skin.HasSetting(HomeShowWeather) + !String.IsEmpty(Window(Home).Property(kscape.weather))">Conditional</animation>
+		<animation effect="slide" start="0,0" end="-253,0" time="0" condition="Skin.HasSetting(HomeNoLogo) + Skin.HasSetting(HomeShowClock) + Skin.HasSetting(HomeShowWeather) + !String.IsEmpty(Window(Home).Property(kscape.weather))">Conditional</animation>
+		<animation effect="slide" start="0,0" end="-9,0" time="0" condition="!Skin.HasSetting(HomeNoLogo) + Skin.HasSetting(HomeShowClock) + Skin.HasSetting(HomeShowWeather) + !String.IsEmpty(Window(Home).Property(kscape.weather))">Conditional</animation>
 		</definition>
 	</include>
 

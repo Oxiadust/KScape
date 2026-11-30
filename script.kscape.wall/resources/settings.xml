@@ -13,6 +13,19 @@
 					<default>false</default>
 					<control type="toggle"/>
 				</setting>
+				<setting id="start_section" type="string" label="32600" help="">
+					<level>0</level>
+					<default>home</default>
+					<constraints>
+						<options>
+							<option label="32601">home</option>
+							<option label="32602">movies</option>
+							<option label="32603">music</option>
+							<option label="32604">tv</option>
+						</options>
+					</constraints>
+					<control type="list" format="string"/>
+				</setting>
 				<setting id="reduced_motion" type="boolean" label="32012" help="">
 					<level>0</level>
 					<default>false</default>

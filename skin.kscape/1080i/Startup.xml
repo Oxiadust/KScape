@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Kodi always starts on Home. The wall add-on is only told to sync its colour theme with the
-     skin settings; it opens a view when you choose one on Home. -->
+<!-- Kodi always starts on Home. The wall add-on syncs its colour theme with the skin
+     settings and opens the start section chosen in its settings (Home: nothing). -->
 <window>
 	<onload>ReplaceWindow(Home)</onload>
 	<onload condition="System.AddonIsEnabled(script.kscape.wall)">RunScript(script.kscape.wall,startup)</onload>

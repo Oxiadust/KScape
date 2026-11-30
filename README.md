@@ -341,8 +341,9 @@ then set `lookandfeel.skin` to `skin.kscape` in `userdata/guisettings.xml`.
 KScape has its own versions of Kodi's settings screens (Settings, its category pages, System info, Profiles,
 File manager, Event log, add-on browser/information/settings, keyboard and the other dialogs they
 open), drawn in the theme colour. **Skin settings** has five categories, chosen on the left:
-**General** (Reduce motion), **Colours**, **Home screen** (hide the background artwork, clock
-or movie title), **Movie versions** (format badges on covers, the version Play starts, prefer
+**General** (Reduce motion), **Colours**, **Home screen** (hide the background artwork, logo
+or movie title; show the clock and weather, hidden by default; which section opens
+when the app starts: Home, Movies, Music or TV Shows), **Movie versions** (format badges on covers, the version Play starts, prefer
 3D) and **Display & aspect ratio** (see *Ultrawide and CinemaScope*).
 
 **Colours.** KScape is drawn in two colours, and Skin settings lets you pick each:

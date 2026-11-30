@@ -29,6 +29,7 @@ Includes written: KScapeHomeCards (the dimming, the three card columns, their ed
 the category router), KScapeHomeNowPlaying (what is playing, top right of Home under the clock,
 live video for a video).
 """
+import itertools
 import os
 import sys
 
@@ -60,6 +61,43 @@ WALL_BG = 'FF060607'
 # centred over its tab.
 TAB_LEFT, TAB_W = 770, 230
 TAB_X = {name: round(TAB_LEFT + i * TAB_W + (TAB_W - CARD_W) / 2) for i, name in enumerate(('movies', 'music', 'tv'))}
+
+# The bar's left side: the logo, the time and the weather (each a skin setting, Home.xml's grouplist),
+# then the tabs. Their widths are fixed so the tabs and the card columns above them can slide left
+# over whatever is hidden (KScapeBarShift, a Conditional slide per combination).
+BAR_LEFT, BAR_GAP, BAR_TABS_GAP = 28, 14, 30
+BAR_WIDTHS = {'logo': 230, 'clock': 230, 'weather': 2 + 35 + 150 + 2 * BAR_GAP}      # weather: rule, icon, text
+BAR_SHOWN = {
+    'logo': '!Skin.HasSetting(HomeNoLogo)',
+    'clock': 'Skin.HasSetting(HomeShowClock)',
+    'weather': 'Skin.HasSetting(HomeShowWeather) + !String.IsEmpty(Window(Home).Property(kscape.weather))',
+}
+BAR_HIDDEN = {
+    'logo': 'Skin.HasSetting(HomeNoLogo)',
+    'clock': '!Skin.HasSetting(HomeShowClock)',
+    'weather': '[!Skin.HasSetting(HomeShowWeather) | String.IsEmpty(Window(Home).Property(kscape.weather))]',
+}
+
+
+def bar_shift(shown):
+    """How far (px, negative: left) the tabs move from TAB_LEFT when only `shown` of the bar's
+    logo / clock / weather are visible. The weather's rule only shows next to the clock."""
+    widths = [BAR_WIDTHS[k] for k in ('logo', 'clock', 'weather') if k in shown]
+    if 'weather' in shown and 'clock' not in shown:
+        widths[-1] -= 2 + BAR_GAP                               # no rule
+    left = BAR_LEFT + sum(widths) + BAR_GAP * (len(widths) - 1) + BAR_TABS_GAP if widths else BAR_LEFT
+    return left - TAB_LEFT
+
+
+def bar_shift_include():
+    rows = []
+    for n in range(4):
+        for shown in itertools.combinations(('logo', 'clock', 'weather'), n):
+            cond = ' + '.join(BAR_SHOWN[k] if k in shown else BAR_HIDDEN[k] for k in BAR_SHOWN)
+            rows.append(f'\t\t<animation effect="slide" start="0,0" end="{bar_shift(shown)},0" time="0" '
+                        f'condition="{cond}">Conditional</animation>')
+    return '\t<include name="KScapeBarShift">\n\t\t<definition>\n' + '\n'.join(rows) + '\n\t\t</definition>\n\t</include>\n'
+
 
 KINDS = [
     # name, tab x, layout, art, list spec, list columns -> info label, band art, extra card
@@ -581,7 +619,11 @@ def main():
 			<animation effect="fade" start="0" end="100" time="220">Visible</animation>
 			<animation effect="fade" start="100" end="0" time="150">Hidden</animation>
 		</control>
-{stacks}		<control type="button" id="9029">
+		<control type="group">
+			<description>The three card columns, slid over the hidden part of the bar</description>
+			<include>KScapeBarShift</include>
+{stacks}		</control>
+		<control type="button" id="9029">
 			<description>Edge target: never visible, so the card lists stop at their ends</description>
 			<left>-200</left>
 			<top>-200</top>
@@ -610,6 +652,7 @@ def main():
 		</definition>
 	</include>
 
+{bar_shift_include()}
 {NOW_PLAYING}</includes>
 '''
     out = os.path.join(ROOT, 'skin.kscape', '1080i', 'Includes_Home.xml')

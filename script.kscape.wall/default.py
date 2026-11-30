@@ -6,7 +6,8 @@ RunScript(script.kscape.wall,<kind>,<view>)      view: covers, list, collections
 RunScript(script.kscape.wall,<kind>,collections) that library's Collections view
 RunScript(script.kscape.wall,music,nowplaying)   Now Playing
 RunScript(script.kscape.wall,busytimeout)        Kodi's loading screen lasted 10 s: close it, stop the attempt
-RunScript(script.kscape.wall,startup)            Kodi started on Home: sync the colour theme, open nothing
+RunScript(script.kscape.wall,startup)            Kodi started: sync the colour theme, open the chosen start section
+RunScript(script.kscape.wall,startsection)       Skin settings → Home screen: choose the start section
 RunScript(script.kscape.wall,switchskin)         choose another installed skin and switch to it
 RunScript(script.kscape.wall,colours,<part>)     part: main or highlight - pick a theme colour
 RunScript(script.kscape.wall,display,<setting>)  aspect, rows, voffset, hoffset, safe, preview:
@@ -86,8 +87,16 @@ def main(args):
                 xbmc.executebuiltin('PlayerControl(Stop)')
         return
     if args == ['startup']:              # Kodi started on Home: show the colour theme in Skin settings
-        from resources.lib import colours
+        from resources.lib import colours, startsection
         colours.sync()
+        startsection.sync()
+        section = startsection.current()
+        if section != 'home':
+            run_view(lambda: open_view(KINDS[section]))
+        return
+    if args == ['startsection']:
+        from resources.lib import startsection
+        startsection.choose()
         return
     if args == ['switchskin']:
         chosen = choose_skin()

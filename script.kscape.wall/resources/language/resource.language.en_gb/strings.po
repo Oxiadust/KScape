@@ -2033,3 +2033,23 @@ msgstr ""
 msgctxt "#32595"
 msgid "Create a Collection"
 msgstr ""
+
+msgctxt "#32600"
+msgid "Open on start"
+msgstr ""
+
+msgctxt "#32601"
+msgid "Home screen"
+msgstr ""
+
+msgctxt "#32602"
+msgid "Movies"
+msgstr ""
+
+msgctxt "#32603"
+msgid "Music"
+msgstr ""
+
+msgctxt "#32604"
+msgid "TV Shows"
+msgstr ""

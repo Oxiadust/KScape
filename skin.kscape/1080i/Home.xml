@@ -238,40 +238,41 @@
 				<height>77</height>
 				<texture colordiffuse="kscape_blue_bar">white.png</texture>
 			</control>
-			<control type="image">
-				<description>KScape wordmark, first element of the bar (left of the tabs; not focusable)</description>
-				<left>28</left>
-				<top>1020</top>
-				<width>230</width>
-				<height>43</height>
-				<aspectratio>keep</aspectratio>
-				<texture>kscape-logo.png</texture>
-			</control>
 			<control type="grouplist">
-				<description>Time and weather, after the wordmark: the time, a hairline, the weather
-				icon and temperature (once the weather add-on has fetched them)</description>
-				<left>272</left>
+				<description>Wordmark, time and weather, first elements of the bar (left of the tabs; not
+				focusable): the logo, the time, a hairline, the weather icon and temperature (once the
+				weather add-on has fetched them). Each is a skin setting (logo shown, time and weather
+				hidden by default); the rest closes up.</description>
+				<left>28</left>
 				<top>1003</top>
-				<width>492</width>
+				<width>800</width>
 				<height>77</height>
 				<orientation>horizontal</orientation>
-				<itemgap>12</itemgap>
+				<itemgap>14</itemgap>
 				<usecontrolcoords>true</usecontrolcoords>
+				<control type="image">
+					<top>17</top>
+					<width>230</width>
+					<height>43</height>
+					<aspectratio>keep</aspectratio>
+					<texture>kscape-logo.png</texture>
+					<visible>!Skin.HasSetting(HomeNoLogo)</visible>
+				</control>
 				<control type="label">
-					<width>auto</width>
+					<width>230</width>
 					<height>77</height>
 					<aligny>center</aligny>
 					<font>kscape_clock_light</font>
 					<textcolor>white</textcolor>
 					<label>$INFO[System.Time]</label>
-					<visible>!Skin.HasSetting(HomeNoClock)</visible>
+					<visible>Skin.HasSetting(HomeShowClock)</visible>
 				</control>
 				<control type="image">
 					<top>24</top>
 					<width>2</width>
 					<height>29</height>
 					<texture colordiffuse="kscape_text_dim">white.png</texture>
-					<visible>!Skin.HasSetting(HomeNoClock) + !String.IsEmpty(Window(Home).Property(kscape.weather))</visible>
+					<visible>Skin.HasSetting(HomeShowClock) + Skin.HasSetting(HomeShowWeather) + !String.IsEmpty(Window(Home).Property(kscape.weather))</visible>
 				</control>
 				<control type="image">
 					<top>21</top>
@@ -279,16 +280,16 @@
 					<height>35</height>
 					<aspectratio>keep</aspectratio>
 					<texture>$INFO[Weather.ConditionsIcon]</texture>
-					<visible>!String.IsEmpty(Window(Home).Property(kscape.weather))</visible>
+					<visible>Skin.HasSetting(HomeShowWeather) + !String.IsEmpty(Window(Home).Property(kscape.weather))</visible>
 				</control>
 				<control type="label">
-					<width>auto</width>
+					<width>150</width>
 					<height>77</height>
 					<aligny>center</aligny>
 					<font>kscape_clock_light</font>
 					<textcolor>kscape_text</textcolor>
 					<label>$INFO[Window(Home).Property(kscape.weather)]</label>
-					<visible>!String.IsEmpty(Window(Home).Property(kscape.weather))</visible>
+					<visible>Skin.HasSetting(HomeShowWeather) + !String.IsEmpty(Window(Home).Property(kscape.weather))</visible>
 				</control>
 			</control>
 			<control type="list" id="9000">
@@ -298,6 +299,7 @@
 				<width>1150</width>
 				<height>77</height>
 				<orientation>horizontal</orientation>
+				<include>KScapeBarShift</include>
 				<onleft>9000</onleft>
 				<onright>9000</onright>
 				<onup condition="String.IsEqual(Container(9000).ListItem.Property(hassub),true)">9010</onup>

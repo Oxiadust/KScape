@@ -103,9 +103,9 @@ msgctxt "#31043"
 msgid "Hide the background artwork"
 msgstr ""
 
-#. Skin settings: radio button, skin setting HomeNoClock
+#. Skin settings: radio button, skin setting HomeShowClock
 msgctxt "#31044"
-msgid "Hide the clock"
+msgid "Show the clock"
 msgstr ""
 
 #. Skin settings: radio button, skin setting HomeNoCaption
@@ -261,4 +261,19 @@ msgstr ""
 
 msgctxt "#31083"
 msgid "Hidden"
+msgstr ""
+
+#. Skin settings: radio button, skin setting HomeShowWeather
+msgctxt "#31084"
+msgid "Show the weather"
+msgstr ""
+
+#. Skin settings: radio button, skin setting HomeNoLogo
+msgctxt "#31085"
+msgid "Hide the logo"
+msgstr ""
+
+#. Skin settings: button, which section opens when the app starts
+msgctxt "#31086"
+msgid "Open on start"
 msgstr ""

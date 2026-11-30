@@ -4,7 +4,8 @@
      General      Skin.HasSetting(ReducedMotion)
      Colours      the theme's main and highlight colour, picked by script.kscape.wall (colours.py), which
                   sets Kodi's skin colours setting (colors/*.xml, made by tools/gen_colors.py)
-     Home         Skin.HasSetting(HomeNoArtwork | HomeNoClock | HomeNoCaption)
+     Home         Skin.HasSetting(HomeNoArtwork | HomeShowClock | HomeShowWeather |
+                  HomeNoLogo | HomeNoCaption), Skin.String(KScapeStartSectionLabel) (startsection.py)
      Movie versions  Skin.HasSetting(KScapeHideFormatBadges | KScapePrefer3D),
                   Skin.String(KScapeVersionPreference) (versionsui.py)
      Display & aspect ratio  Skin.String(KScapeAspect | KScapeScopeRows | KScapeVOffset | KScapeHOffset |
@@ -249,8 +250,42 @@
 					<textureradioonnofocus colordiffuse="kscape_amber">white.png</textureradioonnofocus>
 					<textureradioofffocus colordiffuse="kscape_text_off">white.png</textureradioofffocus>
 					<textureradiooffnofocus colordiffuse="kscape_text_off">white.png</textureradiooffnofocus>
-					<selected>Skin.HasSetting(HomeNoClock)</selected>
-					<onclick>Skin.ToggleSetting(HomeNoClock)</onclick>
+					<selected>Skin.HasSetting(HomeShowClock)</selected>
+					<onclick>Skin.ToggleSetting(HomeShowClock)</onclick>
+				</control>
+				<control type="radiobutton" id="105">
+					<include content="SystemButton">
+						<param name="width" value="1040"/>
+						<param name="height" value="72"/>
+					</include>
+					<label>$LOCALIZE[31084]</label>
+					<radioposx>950</radioposx>
+					<radioposy>21</radioposy>
+					<radiowidth>64</radiowidth>
+					<radioheight>30</radioheight>
+					<textureradioonfocus colordiffuse="kscape_amber">white.png</textureradioonfocus>
+					<textureradioonnofocus colordiffuse="kscape_amber">white.png</textureradioonnofocus>
+					<textureradioofffocus colordiffuse="kscape_text_off">white.png</textureradioofffocus>
+					<textureradiooffnofocus colordiffuse="kscape_text_off">white.png</textureradiooffnofocus>
+					<selected>Skin.HasSetting(HomeShowWeather)</selected>
+					<onclick>Skin.ToggleSetting(HomeShowWeather)</onclick>
+				</control>
+				<control type="radiobutton" id="106">
+					<include content="SystemButton">
+						<param name="width" value="1040"/>
+						<param name="height" value="72"/>
+					</include>
+					<label>$LOCALIZE[31085]</label>
+					<radioposx>950</radioposx>
+					<radioposy>21</radioposy>
+					<radiowidth>64</radiowidth>
+					<radioheight>30</radioheight>
+					<textureradioonfocus colordiffuse="kscape_amber">white.png</textureradioonfocus>
+					<textureradioonnofocus colordiffuse="kscape_amber">white.png</textureradioonnofocus>
+					<textureradioofffocus colordiffuse="kscape_text_off">white.png</textureradioofffocus>
+					<textureradiooffnofocus colordiffuse="kscape_text_off">white.png</textureradiooffnofocus>
+					<selected>Skin.HasSetting(HomeNoLogo)</selected>
+					<onclick>Skin.ToggleSetting(HomeNoLogo)</onclick>
 				</control>
 				<control type="radiobutton" id="104">
 					<include content="SystemButton">
@@ -268,6 +303,16 @@
 					<textureradiooffnofocus colordiffuse="kscape_text_off">white.png</textureradiooffnofocus>
 					<selected>Skin.HasSetting(HomeNoCaption)</selected>
 					<onclick>Skin.ToggleSetting(HomeNoCaption)</onclick>
+				</control>
+				<control type="button" id="107">
+					<include content="SystemButton">
+						<param name="width" value="1040"/>
+						<param name="height" value="72"/>
+					</include>
+					<textcolor>kscape_text</textcolor>
+					<label>$LOCALIZE[31086]</label>
+					<label2>$INFO[Skin.String(KScapeStartSectionLabel)]</label2>
+					<onclick>RunScript(script.kscape.wall,startsection)</onclick>
 				</control>
 			</control>
 			<control type="label">

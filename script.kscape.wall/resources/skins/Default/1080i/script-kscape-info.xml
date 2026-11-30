@@ -14,6 +14,7 @@
 				<description>Panel: slides up from the bottom edge, as in the reference</description>
 				<left>96</left>
 				<top>48</top>
+				<animation type="Conditional" condition="true" reversible="false"><effect type="zoom" start="80" end="80" center="960,540" time="0"/></animation>
 				<animation effect="slide" start="0,1032" end="0,0" time="420" tween="cubic" easing="out" condition="!String.IsEqual(Window(Home).Property(kscape.reduced),1)">WindowOpen</animation>
 				<animation effect="fade" start="0" end="100" time="160" condition="!String.IsEqual(Window(Home).Property(kscape.reduced),1)">WindowOpen</animation>
 				<animation effect="slide" start="0,0" end="0,1032" time="300" tween="cubic" easing="in" condition="!String.IsEqual(Window(Home).Property(kscape.reduced),1)">WindowClose</animation>
