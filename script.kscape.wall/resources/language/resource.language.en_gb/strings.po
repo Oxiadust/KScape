@@ -2053,3 +2053,75 @@ msgstr ""
 msgctxt "#32604"
 msgid "TV Shows"
 msgstr ""
+
+msgctxt "#32605"
+msgid "Folder to save the export in"
+msgstr ""
+
+msgctxt "#32606"
+msgid "Exported {} scenes and {} Demo Scripts"
+msgstr ""
+
+msgctxt "#32607"
+msgid "Scenes file to import"
+msgstr ""
+
+msgctxt "#32608"
+msgid "This is not a KScape scenes file, or it was made by a newer version."
+msgstr ""
+
+msgctxt "#32609"
+msgid "Shift all times by (seconds or H:MM:SS, - for earlier; 0 for none)"
+msgstr ""
+
+msgctxt "#32610"
+msgid "Added {} scenes, {} were already there, {} Demo Scripts added."
+msgstr ""
+
+msgctxt "#32611"
+msgid "{} scenes were not found in your library:"
+msgstr ""
+
+msgctxt "#32612"
+msgid "There is nothing to export."
+msgstr ""
+
+msgctxt "#32613"
+msgid "Export"
+msgstr ""
+
+msgctxt "#32614"
+msgid "Import"
+msgstr ""
+
+msgctxt "#32615"
+msgid "Could not write {}"
+msgstr ""
+
+msgctxt "#32616"
+msgid "Import…"
+msgstr ""
+
+msgctxt "#32617"
+msgid "Export all…"
+msgstr ""
+
+msgctxt "#32618"
+msgid "Export all scenes…"
+msgstr ""
+
+msgctxt "#32619"
+msgid "Export…"
+msgstr ""
+
+msgctxt "#32620"
+msgid "Scenes"
+msgstr ""
+
+msgctxt "#32621"
+msgid "Export all scenes and Demo Scripts…"
+msgstr ""
+
+msgctxt "#32622"
+msgid "Import scenes and Demo Scripts…"
+msgstr ""

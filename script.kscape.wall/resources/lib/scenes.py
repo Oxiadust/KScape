@@ -16,6 +16,7 @@ import xbmcvfs
 
 from . import chapters as CH
 from . import scenemodel as SM
+from . import scenetransfer as TX
 from .demoservice import request
 from .library import rpc
 
@@ -575,3 +576,167 @@ def wait_for_scenes(abandoned=lambda: False):
         if not xbmc.getCondVisibility('Window.IsActive(fullscreenvideo)') or mon.waitForAbort(0.05):
             break
     return not abandoned()
+
+
+# ---- export and import ------------------------------------------------------------------------------
+
+S_EXPORT_FOLDER, S_EXPORTED, S_IMPORT_FILE, S_BAD_FILE = 32605, 32606, 32607, 32608
+S_IMPORT_OFFSET, S_IMPORT_DONE, S_IMPORT_MISSED, S_NOTHING = 32609, 32610, 32611, 32612
+S_EXPORT_HEADING, S_IMPORT_HEADING_ALL, S_WRITE_FAILED = 32613, 32614, 32615
+
+
+def library_infos(scenes):
+    """What the library says about each scene's video, for the export: {(media, dbid): info}."""
+    infos, shows = {}, {}
+    for media, dbid in {(s['media'], s['dbid']) for s in scenes}:
+        if media == 'movie':
+            d = rpc('VideoLibrary.GetMovieDetails', {'movieid': dbid, 'properties': [
+                'title', 'year', 'file', 'uniqueid']}).get('moviedetails')
+        else:
+            d = rpc('VideoLibrary.GetEpisodeDetails', {'episodeid': dbid, 'properties': [
+                'title', 'file', 'uniqueid', 'season', 'episode', 'showtitle', 'tvshowid']}).get('episodedetails')
+            if d:
+                show = shows.get(d['tvshowid'])
+                if show is None:
+                    show = shows[d['tvshowid']] = rpc('VideoLibrary.GetTVShowDetails', {
+                        'tvshowid': d['tvshowid'], 'properties': ['year', 'uniqueid']}).get('tvshowdetails') or {}
+                d = dict(d, show=d.get('showtitle', ''), show_year=show.get('year', 0),
+                         show_uniqueid=show.get('uniqueid'))
+        if d:
+            infos[(media, dbid)] = d
+    return infos
+
+
+def export_file_name(name):
+    safe = ''.join(c if c.isalnum() or c in ' ._-' else '_' for c in name).strip(' .') or 'kscape-scenes'
+    return f'{safe}.kscape-scenes.json'
+
+
+def export_scenes(st, scripts=(), scenes=(), name='KScape scenes'):
+    """Write `scripts` (with their scenes) and `scenes` to a JSON file in a folder the user picks."""
+    import json
+    if not scripts and not scenes:
+        notify(tr(S_NOTHING))
+        return False
+    folder = xbmcgui.Dialog().browseSingle(3, tr(S_EXPORT_FOLDER), 'files', '', False, False, '')
+    if not folder:
+        return False
+    used = st.by_id()
+    infos = library_infos(list(scenes) + [used[i] for d in scripts for i in d.get('scenes', []) if i in used])
+    doc = TX.build_export(scenes, scripts, infos, st.scenes)
+    target = folder.rstrip('/\\') + '/' + export_file_name(name)
+    f = xbmcvfs.File(target, 'w')
+    try:
+        ok = f.write(json.dumps(doc, indent=1, ensure_ascii=False))
+    finally:
+        f.close()
+    if not ok:
+        xbmcgui.Dialog().ok(tr(S_EXPORT_HEADING), tr(S_WRITE_FAILED).format(target))
+        return False
+    notify(tr(S_EXPORTED).format(len(doc['scenes']), len(doc['scripts'])))
+    return True
+
+
+def export_script(st, did):
+    d = st.script(did)
+    return bool(d) and export_scenes(st, scripts=[d], name=d['name'])
+
+
+def export_all(st):
+    return export_scenes(st, scripts=list(st.scripts), scenes=list(st.scenes))
+
+
+def export_all_scenes(st):
+    return export_scenes(st, scenes=list(st.scenes))
+
+
+def local_library():
+    movies = (rpc('VideoLibrary.GetMovies', {'properties': ['title', 'year', 'file', 'uniqueid', 'art']})
+              or {}).get('movies', [])
+    shows = {s['tvshowid']: s for s in (rpc('VideoLibrary.GetTVShows', {'properties': ['title', 'year', 'uniqueid']})
+                                        or {}).get('tvshows', [])}
+    episodes = []
+    for e in (rpc('VideoLibrary.GetEpisodes', {'properties': ['season', 'episode', 'file', 'tvshowid', 'showtitle',
+                                                              'art']}) or {}).get('episodes', []):
+        show = shows.get(e.get('tvshowid'), {})
+        episodes.append(dict(e, show=e.get('showtitle') or show.get('title', ''), show_year=show.get('year', 0),
+                             show_uniqueid=show.get('uniqueid')))
+    return TX.Library(movies, episodes)
+
+
+def import_scenes(st, path=None):
+    """Read an export file, match its scenes to the local library and add them (scenes already
+    there are skipped; Demo Scripts are added unless one of that name exists). A dialog lists
+    what could not be matched. Returns how many scenes were added."""
+    import json
+    if not path:
+        path = xbmcgui.Dialog().browseSingle(1, tr(S_IMPORT_FILE), 'files', '.json', False, False, '')
+    if not path:
+        return 0
+    f = xbmcvfs.File(path)
+    try:
+        text = f.read()
+    finally:
+        f.close()
+    try:
+        scenes, scripts = TX.check(json.loads(text))
+    except ValueError:
+        xbmcgui.Dialog().ok(tr(S_IMPORT_HEADING_ALL), tr(S_BAD_FILE))
+        return 0
+    offset = 0.0
+    raw = xbmcgui.Dialog().input(tr(S_IMPORT_OFFSET), '0', type=xbmcgui.INPUT_ALPHANUM).strip()
+    magnitude = SM.parse_clock(raw.lstrip('+-')) if raw else None
+    if magnitude is not None:                    # empty or not a number: no shift
+        offset = -magnitude if raw.startswith('-') else magnitude
+    library = local_library()
+    ids, added, skipped, missed = {}, 0, 0, []
+    for ref in scenes:
+        found = TX.match(ref, library)
+        label = f'{ref.get("show") + " " if ref.get("show") else ""}{ref.get("title", "")}  -  {ref.get("name", "")}'
+        if not found:
+            missed.append(label)
+            continue
+        media, dbid, entry = found
+        start, end = max(0.0, float(ref['start']) + offset), float(ref['end']) + offset
+        if SM.check_times(start, end):
+            missed.append(label)
+            continue
+        old = next((s for s in st.scenes_of(media, dbid) if abs(float(s['start']) - start) <= 0.5
+                    and abs(float(s['end']) - end) <= 0.5), None)
+        if old:
+            ids[ref['ref']] = old['id']
+            skipped += 1
+            continue
+        art = entry.get('art') or {}
+        poster = art.get('poster') or art.get('tvshow.poster') or art.get('thumb') or ''
+        title = entry.get('title', '')
+        if media == 'episode':
+            title = f'{entry.get("show", "")} {entry.get("season", 0)}x{int(entry.get("episode", 0)):02d}'
+            if ref.get('title'):
+                title += f' · {ref["title"]}'
+        sid = st.add_scene(media, dbid, entry.get('file', ''), title, ref.get('name') or title, start, end,
+                           ref.get('description', ''), poster=poster)
+        if ref.get('favourite'):
+            st.update_scene(sid, favourite=True)
+        ids[ref['ref']] = sid
+        added += 1
+    made = 0
+    have = {d['name'] for d in st.scripts}
+    for d in scripts:
+        if d['name'] in have:
+            continue
+        members = [ids[i] for i in d.get('scenes', []) if i in ids]
+        did = st.add_script(d['name'], members)
+        st.update_script(did, description=d.get('description', ''), transition=d.get('transition', 'cut')
+                         if d.get('transition') in SM.TRANSITIONS else 'cut',
+                         transition_s=d.get('transition_s', 0),
+                         loop=d.get('loop', 'once') if d.get('loop') in SM.LOOPS else 'once',
+                         loop_scene=ids.get(d.get('loop_ref'), '') if d.get('loop') == 'scene' else '')
+        made += 1
+    summary = tr(S_IMPORT_DONE).format(added, skipped, made)
+    if missed:
+        summary += '\n\n' + tr(S_IMPORT_MISSED).format(len(missed)) + '\n' + '\n'.join(missed)
+        xbmcgui.Dialog().textviewer(tr(S_IMPORT_HEADING_ALL), summary)
+    else:
+        xbmcgui.Dialog().ok(tr(S_IMPORT_HEADING_ALL), summary)
+    return added + made

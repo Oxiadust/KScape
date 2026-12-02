@@ -372,8 +372,19 @@ class CollectionsWindow(xbmcgui.WindowXML):
 
     def _tab_menu(self):
         if self._special():
-            choice = menu.show(None, None, [('newscript', tr(32261))], search=False)
-            if choice == 'newscript':
+            if self._special() == 'script':
+                entries = [('newscript', tr(32261)), ('import', tr(32616)), ('exportall', tr(32617))]
+            else:
+                entries = [('import', tr(32616)), ('exportscenes', tr(32618))]
+            choice = menu.show(None, None, entries, search=False)
+            if choice == 'import':
+                if S.import_scenes(self.scenes):
+                    self._refresh()
+            elif choice == 'exportall':
+                S.export_all(self.scenes)
+            elif choice == 'exportscenes':
+                S.export_all_scenes(self.scenes)
+            elif choice == 'newscript':
                 did = S.new_script(self.scenes)
                 if did:
                     self.cid = 'demos'
@@ -471,7 +482,7 @@ class CollectionsWindow(xbmcgui.WindowXML):
                        ('addscript', tr(32250)), ('delete', tr(32252))]
         else:
             entries = [('play', tr(32256)), ('edit', tr(32257)), ('rename', tr(32258)),
-                       ('duplicate', tr(32259)), ('delete', tr(32260))]
+                       ('duplicate', tr(32259)), ('export', tr(32619)), ('delete', tr(32260))]
         choice = menu.show(None, None, entries, search=False)
         if choice == 'play':
             return ('playrow', row)
@@ -482,7 +493,7 @@ class CollectionsWindow(xbmcgui.WindowXML):
             if choice == 'edit':
                 return ('script', row)
             changed = {'rename': S.rename_script, 'duplicate': S.duplicate_script,
-                       'delete': S.delete_script}.get(choice, lambda st, i: False)(st, row.key)
+                       'export': S.export_script, 'delete': S.delete_script}.get(choice, lambda st, i: False)(st, row.key)
         if changed:
             self._refresh()
         return None

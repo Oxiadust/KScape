@@ -14,6 +14,8 @@ RunScript(script.kscape.wall,display,<setting>)  aspect, rows, voffset, hoffset,
                                                  Skin settings → Display & aspect ratio
 RunScript(script.kscape.wall,versions,preference) Skin settings → Movie versions: preferred version
 RunScript(script.kscape.wall,scene,mark)         playback controls: mark a scene's start, then end
+RunScript(script.kscape.wall,scenes,export)      Settings: export every scene and Demo Script to a file
+RunScript(script.kscape.wall,scenes,import)      Settings: import scenes and Demo Scripts from a file
 RunScript(script.kscape.wall,demo,<cmd>)         cmd: next, prev, exit (keep watching) or stop -
                                                  passed to the scene playback service
 
@@ -61,6 +63,11 @@ def main(args):
     if args[:2] == ['scene', 'mark']:
         from resources.lib import scenes
         scenes.mark()
+        return
+    if args[:1] == ['scenes'] and args[1:2] in (['export'], ['import']):
+        from resources.lib import scenes
+        st = scenes.store()
+        scenes.export_all(st) if args[1] == 'export' else scenes.import_scenes(st)
         return
     if args[:1] == ['demo'] and len(args) > 1:
         from resources.lib.demoservice import request
